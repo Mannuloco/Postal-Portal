@@ -1,98 +1,235 @@
-import * as Device from 'expo-device';
-import { Platform, StyleSheet } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { router } from 'expo-router';
+import { useState } from 'react';
+import {
+  ActivityIndicator,
+  Image,
+  Pressable,
+  StyleSheet,
+  Text,
+  TextInput,
+  View
+} from 'react-native';
 
-import { AnimatedIcon } from '@/components/animated-icon';
-import { HintRow } from '@/components/hint-row';
-import { ThemedText } from '@/components/themed-text';
-import { ThemedView } from '@/components/themed-view';
-import { WebBadge } from '@/components/web-badge';
-import { BottomTabInset, MaxContentWidth, Spacing } from '@/constants/theme';
+export default function IniciarSesion() {
+  const [correo, setCorreo] = useState('');
+  const [contrasena, setContrasena] = useState('');
+  const [cargando, setCargando] = useState(false);
+  const [renovando, setRenovando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [modo, setModo] = useState<'login' | 'register'>('login');
 
-function getDevMenuHint() {
-  if (Platform.OS === 'web') {
-    return <ThemedText type="small">use browser devtools</ThemedText>;
+
+  async function entrar() {
+    if (!correo.trim() || !contrasena || cargando) {
+      return;
+    }
+
+    setCargando(true);
+    setError(null);
+    try {
+      // TODO: conectar con el backend cuando esté listo
+      await new Promise((resolve) => setTimeout(resolve, 800));
+      router.replace('/(tabs)');
+    } finally {
+      setCargando(false);
+    }
   }
-  if (Device.isDevice) {
-    return (
-      <ThemedText type="small">
-        shake device or press <ThemedText type="code">m</ThemedText> in terminal
-      </ThemedText>
-    );
+
+  async function manejarRenovarSesion() {
+    if (renovando || cargando) return;
+    setRenovando(true);
+    setError(null);
+    try {
+      // TODO: conectar con el backend cuando esté listo
+      await new Promise((resolve) => setTimeout(resolve, 800));
+    } finally {
+      setRenovando(false);
+    }
   }
-  const shortcut = Platform.OS === 'android' ? 'cmd+m (or ctrl+m)' : 'cmd+d';
+
+  const puedeEnviar =
+    correo.trim().length > 0 && contrasena.length > 0 && !cargando && !renovando;
+
   return (
-    <ThemedText type="small">
-      press <ThemedText type="code">{shortcut}</ThemedText>
-    </ThemedText>
-  );
-}
+    <View style={styles.pantalla}>
+      <Pressable
+        style={[
+          styles.botonRenovar,
+          (renovando || cargando) && styles.botonRenovarDeshabilitado,
+        ]}
+        onPress={manejarRenovarSesion}
+        disabled={renovando || cargando}
+        accessibilityRole="button"
+      >
+        {renovando ? (
+          <ActivityIndicator size="small" color="#2563eb" />
+        ) : (
+          <Text style={styles.textoRenovar}>Renovar sesión</Text>
+        )}
+      </Pressable>
 
-export default function HomeScreen() {
-  return (
-    <ThemedView style={styles.container}>
-      <SafeAreaView style={styles.safeArea}>
-        <ThemedView style={styles.heroSection}>
-          <AnimatedIcon />
-          <ThemedText type="title" style={styles.title}>
-            Welcome to&nbsp;Expo
-          </ThemedText>
-        </ThemedView>
+      <View style={styles.container}>
+        <Image
+          source={require('../../assets/images/Postal Portal.png')}
+          style={styles.logo}
+          resizeMode="contain"
+        />
+        <Text style={styles.titulo}>
+          {modo === 'login' ? 'INICIAR SESION' : 'REGISTRARSE'}
+        </Text>
+        <Text style={styles.subtitulo}>
+          {modo === 'login'
+            ? 'Ingresa con tu usuario y contraseña'
+            : 'Crea una cuenta para continuar'}
+        </Text>
 
-        <ThemedText type="code" style={styles.code}>
-          get started
-        </ThemedText>
+        <TextInput
+          style={styles.input}
+          value={correo}
+          onChangeText={setCorreo}
+          placeholder="Usuario"
+          placeholderTextColor="#6b7280"
+          autoCapitalize="none"
+          editable={!cargando && !renovando}
+        />
 
-        <ThemedView type="backgroundElement" style={styles.stepContainer}>
-          <HintRow
-            title="Try editing"
-            hint={<ThemedText type="code">src/app/index.tsx</ThemedText>}
-          />
-          <HintRow title="Dev tools" hint={getDevMenuHint()} />
-          <HintRow
-            title="Fresh start"
-            hint={<ThemedText type="code">npm run reset-project</ThemedText>}
-          />
-        </ThemedView>
+        <TextInput
+          style={styles.input}
+          value={contrasena}
+          onChangeText={setContrasena}
+          placeholder="Contraseña"
+          placeholderTextColor="#6b7280"
+          secureTextEntry
+          autoCapitalize="none"
+          editable={!cargando && !renovando}
+        />
 
-        {Platform.OS === 'web' && <WebBadge />}
-      </SafeAreaView>
-    </ThemedView>
+        {error ? <Text style={styles.error}>{error}</Text> : null}
+
+        <Pressable
+          style={[styles.boton, !puedeEnviar && styles.botonDeshabilitado]}
+          onPress={entrar}
+          disabled={!puedeEnviar}
+        >
+          {cargando ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={styles.botonTexto}>
+              {modo === 'login' ? 'Entrar' : 'Registrarse'}
+            </Text>
+          )}
+        </Pressable>
+
+        <Pressable
+          style={styles.cambiarModo}
+          onPress={() => {
+            setError(null);
+            setModo(modo === 'login' ? 'register' : 'login');
+          }}
+          disabled={cargando || renovando}
+        >
+          <Text style={styles.cambiarModoTexto}>
+            {modo === 'login'
+              ? '¿No tienes cuenta? Regístrate aquí'
+              : '¿Ya tienes cuenta? Inicia sesión'}
+          </Text>
+        </Pressable>
+      </View>
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+  pantalla: {
+    flex: 1,
+    backgroundColor: '#230e2f',
+  },
+  botonRenovar: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    zIndex: 1,
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: '#3457ac',
+    backgroundColor: '#230e2f',
+    minWidth: 110,
+    alignItems: 'center',
+  },
+  botonRenovarDeshabilitado: {
+    opacity: 0.6,
+  },
+  textoRenovar: {
+    color: '#3457ac',
+    fontSize: 13,
+    fontWeight: '600',
+  },
   container: {
     flex: 1,
-    justifyContent: 'center',
-    flexDirection: 'row',
-  },
-  safeArea: {
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    alignItems: 'center',
-    gap: Spacing.three,
-    paddingBottom: BottomTabInset + Spacing.three,
-    maxWidth: MaxContentWidth,
-  },
-  heroSection: {
     alignItems: 'center',
     justifyContent: 'center',
-    flex: 1,
-    paddingHorizontal: Spacing.four,
-    gap: Spacing.four,
+    backgroundColor: '#230e2f',
+    padding: 24,
   },
-  title: {
+  logo: {
+    width: 120,
+    height: 90,
+    marginBottom: 16,
+  },
+  titulo: {
+    fontSize: 28,
+    fontWeight: '700',
+    color: '#3457ac',
+  },
+  subtitulo: {
+    marginTop: 8,
+    fontSize: 16,
+    color: '#6b7280',
     textAlign: 'center',
   },
-  code: {
-    textTransform: 'uppercase',
+  error: {
+    marginTop: 16,
+    color: '#dc2626',
+    textAlign: 'center',
   },
-  stepContainer: {
-    gap: Spacing.three,
+  input: {
+    marginTop: 16,
     alignSelf: 'stretch',
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.four,
-    borderRadius: Spacing.four,
+    borderWidth: 1,
+    borderColor: '#426497',
+    borderRadius: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 16,
+    color: '#fff',
+  },
+  boton: {
+    marginTop: 16,
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    justifyContent: 'center',
+    minHeight: 44,
+    paddingVertical: 12,
+    borderRadius: 12,
+    backgroundColor: '#3457ac',
+  },
+  botonDeshabilitado: {
+    backgroundColor: '#42558599',
+     color: '#6b7280',
+  },
+  botonTexto: {
+    fontSize: 16,
+    fontWeight: '600',
+    color: '#fff',
+  },
+  cambiarModo: {
+    marginTop: 20,
+  },
+  cambiarModoTexto: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#3457ac',
   },
 });

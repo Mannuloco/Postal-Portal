@@ -1,18 +1,29 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useColorScheme } from 'react-native';
+import { palette } from '@/theme';
+import { Stack } from 'expo-router';
 
-import { AnimatedSplashOverlay } from '@/components/animated-icon';
-import AppTabs from '@/components/app-tabs';
-
-SplashScreen.preventAutoHideAsync();
-
-export default function TabLayout() {
-  const colorScheme = useColorScheme();
+export default function RootLayout() {
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <AnimatedSplashOverlay />
-      <AppTabs />
-    </ThemeProvider>
+    <Stack screenOptions={{ contentStyle: { backgroundColor: palette.background } }}>
+      <Stack.Screen name="index" options={{ headerShown: false }} />
+      <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+      <Stack.Screen name="detalle_app" options={{ title: 'Detalle de postal' }}>
+        <Stack.Header
+          style={{
+            backgroundColor: palette.background,
+            color: palette.text,
+            shadowColor: 'transparent',
+          }}
+        />
+      </Stack.Screen>
+      <Stack.Screen name="subir_app" options={{ title: 'Subir postal' }}>
+        <Stack.Header
+          style={{
+            backgroundColor: palette.background,
+            color: palette.text,
+            shadowColor: 'transparent',
+          }}
+        />
+      </Stack.Screen>
+    </Stack>
   );
 }
