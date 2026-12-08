@@ -25,6 +25,7 @@ export default function RootLayout() {
         />
       </Stack.Screen>
 <<<<<<< HEAD
+<<<<<<< HEAD
       <Stack.Screen name="coderabbit_app" options={{ title: 'Agente de código' }}>
         <Stack.Header
           style={{
@@ -34,6 +35,8 @@ export default function RootLayout() {
           }}
         />
       </Stack.Screen>
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 =======
 >>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
     </Stack>

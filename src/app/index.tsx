@@ -15,10 +15,13 @@ const ACCESS_TOKEN_KEY = 'postal-portal.access-token';
 const REFRESH_TOKEN_KEY = 'postal-portal.refresh-token';
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 // Mock token for development bypass
 const MOCK_ACCESS_TOKEN = 'mock-dev-token-' + Date.now();
 const MOCK_REFRESH_TOKEN = 'mock-dev-refresh-' + Date.now();
 
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 =======
 >>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 type AuthResponse = {
@@ -99,6 +102,7 @@ async function leerRefreshToken() {
 }
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 async function entrarComoInvitado() {
   if (Platform.OS === 'web') {
     sessionStorage.setItem(ACCESS_TOKEN_KEY, MOCK_ACCESS_TOKEN);
@@ -113,6 +117,8 @@ async function entrarComoInvitado() {
   router.replace('/(tabs)');
 }
 
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 =======
 >>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 export default function IniciarSesion() {
@@ -294,6 +300,7 @@ export default function IniciarSesion() {
           </Text>
         </Pressable>
 <<<<<<< HEAD
+<<<<<<< HEAD
 
         {/* Botón para saltar login (solo desarrollo) */}
         <Pressable
@@ -305,6 +312,8 @@ export default function IniciarSesion() {
             Continuar como invitado (desarrollo)
           </Text>
         </Pressable>
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 =======
 >>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
       </View>
@@ -406,6 +415,7 @@ const styles = StyleSheet.create({
     color: '#3457ac',
   },
 <<<<<<< HEAD
+<<<<<<< HEAD
   botonInvitado: {
     marginTop: 16,
     alignSelf: 'stretch',
@@ -423,6 +433,8 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#93c5fd',
   },
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 =======
 >>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 });

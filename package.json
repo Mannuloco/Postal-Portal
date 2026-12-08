@@ -41,8 +41,12 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
 <<<<<<< HEAD
+<<<<<<< HEAD
     "lint": "expo lint",
     "test": "node --test"
+=======
+    "lint": "expo lint"
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 =======
     "lint": "expo lint"
 >>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e

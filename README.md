@@ -36,6 +36,7 @@ postal images in `assets/images/` with the same filename as the API's `archivo`
 value; missing images use `no encontrada.png`.
 
 <<<<<<< HEAD
+<<<<<<< HEAD
 ## CodeRabbit coding agent (administrators only)
 
 The Account tab links to a CodeRabbit coding-agent screen. The server accepts
@@ -68,6 +69,8 @@ Node tests for pull requests. Configure GitHub branch protection to require the
 The project must be pushed to a GitHub repository and connected to CodeRabbit
 before end-to-end task creation or delivery can work.
 
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 =======
 >>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 In the output, you'll find options to open the app in a
