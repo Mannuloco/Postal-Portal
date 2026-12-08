@@ -3,14 +3,96 @@ import { useState } from 'react';
 import {
   ActivityIndicator,
   Image,
+  Platform,
   Pressable,
   StyleSheet,
   Text,
   TextInput,
   View
 } from 'react-native';
+import { API_BASE_URL } from '@/api/config';
+const ACCESS_TOKEN_KEY = 'postal-portal.access-token';
+const REFRESH_TOKEN_KEY = 'postal-portal.refresh-token';
+
+type AuthResponse = {
+  token: string;
+  refreshToken: string;
+};
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+async function postAuth(
+  endpoint: 'login' | 'register' | 'refresh',
+  body: Record<string, string>,
+): Promise<AuthResponse> {
+  const response = await fetch(`${API_BASE_URL}/api/auth/${endpoint}`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const responseText = await response.text();
+  let payload: unknown;
+
+  try {
+    payload = JSON.parse(responseText);
+  } catch {
+    if (!response.ok) {
+      throw new Error(responseText || `La solicitud falló (${response.status}).`);
+    }
+    throw new Error('La API devolvió una respuesta inválida.');
+  }
+
+  if (!response.ok) {
+    const message =
+      typeof payload === 'string'
+        ? payload
+        : isRecord(payload)
+          ? [payload.message, payload.detail, payload.title].find(
+              (value): value is string => typeof value === 'string',
+            )
+          : undefined;
+    throw new Error(message || `La solicitud falló (${response.status}).`);
+  }
+
+  if (
+    !isRecord(payload) ||
+    typeof payload.token !== 'string' ||
+    !payload.token.trim() ||
+    typeof payload.refreshToken !== 'string' ||
+    !payload.refreshToken.trim()
+  ) {
+    throw new Error('La API no devolvió los tokens de sesión esperados.');
+  }
+
+  return { token: payload.token, refreshToken: payload.refreshToken };
+}
+
+async function guardarTokens(session: AuthResponse) {
+  if (Platform.OS === 'web') {
+    sessionStorage.setItem(ACCESS_TOKEN_KEY, session.token);
+    sessionStorage.setItem(REFRESH_TOKEN_KEY, session.refreshToken);
+    return;
+  }
+
+  const SecureStore = await import('expo-secure-store');
+  await Promise.all([
+    SecureStore.setItemAsync(ACCESS_TOKEN_KEY, session.token),
+    SecureStore.setItemAsync(REFRESH_TOKEN_KEY, session.refreshToken),
+  ]);
+}
+
+async function leerRefreshToken() {
+  if (Platform.OS === 'web') {
+    return sessionStorage.getItem(REFRESH_TOKEN_KEY);
+  }
+  const SecureStore = await import('expo-secure-store');
+  return SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
+}
 
 export default function IniciarSesion() {
+  const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
   const [contrasena, setContrasena] = useState('');
   const [cargando, setCargando] = useState(false);
@@ -20,16 +102,37 @@ export default function IniciarSesion() {
 
 
   async function entrar() {
-    if (!correo.trim() || !contrasena || cargando) {
+    if (
+      !correo.trim() ||
+      !contrasena ||
+      (modo === 'register' && !nombre.trim()) ||
+      cargando
+    ) {
       return;
     }
 
     setCargando(true);
     setError(null);
     try {
-      // TODO: conectar con el backend cuando esté listo
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      const session =
+        modo === 'login'
+          ? await postAuth('login', {
+              correo: correo.trim(),
+              contrasena,
+            })
+          : await postAuth('register', {
+              nombre: nombre.trim(),
+              correo: correo.trim(),
+              contrasena,
+            });
+      await guardarTokens(session);
       router.replace('/(tabs)');
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'No fue posible iniciar sesión. Inténtalo de nuevo.',
+      );
     } finally {
       setCargando(false);
     }
@@ -40,15 +143,31 @@ export default function IniciarSesion() {
     setRenovando(true);
     setError(null);
     try {
-      // TODO: conectar con el backend cuando esté listo
-      await new Promise((resolve) => setTimeout(resolve, 800));
+      const refreshToken = await leerRefreshToken();
+      if (!refreshToken) {
+        throw new Error('No hay una sesión guardada para renovar.');
+      }
+
+      const session = await postAuth('refresh', { refreshToken });
+      await guardarTokens(session);
+      router.replace('/(tabs)');
+    } catch (requestError) {
+      setError(
+        requestError instanceof Error
+          ? requestError.message
+          : 'No fue posible renovar la sesión. Inténtalo de nuevo.',
+      );
     } finally {
       setRenovando(false);
     }
   }
 
   const puedeEnviar =
-    correo.trim().length > 0 && contrasena.length > 0 && !cargando && !renovando;
+    correo.trim().length > 0 &&
+    contrasena.length > 0 &&
+    (modo === 'login' || nombre.trim().length > 0) &&
+    !cargando &&
+    !renovando;
 
   return (
     <View style={styles.pantalla}>
@@ -83,13 +202,29 @@ export default function IniciarSesion() {
             : 'Crea una cuenta para continuar'}
         </Text>
 
+        {modo === 'register' ? (
+          <TextInput
+            style={styles.input}
+            value={nombre}
+            onChangeText={setNombre}
+            placeholder="Nombre"
+            placeholderTextColor="#6b7280"
+            autoCapitalize="words"
+            editable={!cargando && !renovando}
+            returnKeyType="next"
+            accessibilityLabel="Nombre"
+          />
+        ) : null}
+
         <TextInput
           style={styles.input}
           value={correo}
           onChangeText={setCorreo}
-          placeholder="Usuario"
+          placeholder="Correo electrónico"
           placeholderTextColor="#6b7280"
           autoCapitalize="none"
+          autoCorrect={false}
+          keyboardType="email-address"
           editable={!cargando && !renovando}
         />
 

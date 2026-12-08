@@ -16,6 +16,25 @@ This is an [Expo](https://expo.dev) project created with [`create-expo-app`](htt
    npx expo start
    ```
 
+### Connecting to the API from Android
+
+On Android, the app uses the Expo development server's host for the API when
+available, falling back to `10.0.2.2:5164` for an Android emulator. On a
+physical Android device, you can set `EXPO_PUBLIC_API_URL` to the API server's
+LAN URL, for example `http://192.168.1.20:5164`. The phone and computer must be
+on the same network, and the API must listen on the computer's network interface.
+
+For a local ASP.NET API, that can be started with:
+
+```bash
+dotnet run --urls http://0.0.0.0:5164
+```
+
+After changing `EXPO_PUBLIC_API_URL`, restart Expo so it picks up the new value.
+The postal list uses the authenticated `GET /api/Postales` endpoint. Put local
+postal images in `assets/images/` with the same filename as the API's `archivo`
+value; missing images use `no encontrada.png`.
+
 In the output, you'll find options to open the app in a
 
 - [development build](https://docs.expo.dev/develop/development-builds/introduction/)
