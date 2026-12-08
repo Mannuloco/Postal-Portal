@@ -17,6 +17,7 @@ export default function Cuenta() {
           <Text style={styles.correo}>fulano@ejemplo.com</Text>
         </View>
 
+<<<<<<< HEAD
         <Pressable
           style={styles.botonAgente}
           onPress={() => router.push('/coderabbit_app')}
@@ -25,6 +26,8 @@ export default function Cuenta() {
           <Text style={styles.textoBotonAgente}>Agente de código (administradores)</Text>
         </Pressable>
 
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
         <View style={styles.espaciador} />
 
         <Pressable
@@ -98,6 +101,7 @@ const styles = StyleSheet.create({
   espaciador: {
     flex: 1,
   },
+<<<<<<< HEAD
   botonAgente: {
     minHeight: 48,
     alignItems: 'center',
@@ -113,6 +117,8 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '700',
   },
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
   botonCerrarSesion: {
     minHeight: 48,
     alignItems: 'center',

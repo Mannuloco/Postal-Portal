@@ -1,6 +1,7 @@
 import type { ImageSourcePropType } from 'react-native';
 
 const imagenNoEncontrada = require('../../assets/images/no encontrada.png');
+<<<<<<< HEAD
 type MetroRequireContext = {
   keys(): string[];
   <T>(key: string): T;
@@ -9,6 +10,9 @@ type RequireWithContext = NodeRequire & {
   context(directory: string, recursive: boolean, filter: RegExp): MetroRequireContext;
 };
 const imagenesPostales = (require as RequireWithContext).context(
+=======
+const imagenesPostales = require.context(
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
   '../../assets/images',
   false,
   /\.(png|jpe?g|webp)$/i,

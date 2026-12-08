@@ -31,9 +31,12 @@ yarn-error.*
 *.pem
 
 # local env files
+<<<<<<< HEAD
 .env
 .env.*
 !.env.example
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 .env*.local
 
 # typescript
