@@ -14,10 +14,13 @@ import { API_BASE_URL } from '@/api/config';
 const ACCESS_TOKEN_KEY = 'postal-portal.access-token';
 const REFRESH_TOKEN_KEY = 'postal-portal.refresh-token';
 
+<<<<<<< HEAD
 // Mock token for development bypass
 const MOCK_ACCESS_TOKEN = 'mock-dev-token-' + Date.now();
 const MOCK_REFRESH_TOKEN = 'mock-dev-refresh-' + Date.now();
 
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 type AuthResponse = {
   token: string;
   refreshToken: string;
@@ -95,6 +98,7 @@ async function leerRefreshToken() {
   return SecureStore.getItemAsync(REFRESH_TOKEN_KEY);
 }
 
+<<<<<<< HEAD
 async function entrarComoInvitado() {
   if (Platform.OS === 'web') {
     sessionStorage.setItem(ACCESS_TOKEN_KEY, MOCK_ACCESS_TOKEN);
@@ -109,6 +113,8 @@ async function entrarComoInvitado() {
   router.replace('/(tabs)');
 }
 
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 export default function IniciarSesion() {
   const [nombre, setNombre] = useState('');
   const [correo, setCorreo] = useState('');
@@ -287,6 +293,7 @@ export default function IniciarSesion() {
               : '¿Ya tienes cuenta? Inicia sesión'}
           </Text>
         </Pressable>
+<<<<<<< HEAD
 
         {/* Botón para saltar login (solo desarrollo) */}
         <Pressable
@@ -298,6 +305,8 @@ export default function IniciarSesion() {
             Continuar como invitado (desarrollo)
           </Text>
         </Pressable>
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
       </View>
     </View>
   );
@@ -396,6 +405,7 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#3457ac',
   },
+<<<<<<< HEAD
   botonInvitado: {
     marginTop: 16,
     alignSelf: 'stretch',
@@ -413,4 +423,6 @@ const styles = StyleSheet.create({
     fontWeight: '600',
     color: '#93c5fd',
   },
+=======
+>>>>>>> 5f90610b99def335e0224c080dffdc51a6f6107e
 });
